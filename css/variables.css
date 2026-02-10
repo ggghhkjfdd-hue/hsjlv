@@ -1,0 +1,46 @@
+/* static/css/variables.css */
+:root {
+    /* الألوان الأساسية */
+    --primary-color: #1a1a2e;
+    --secondary-color: #16213e;
+    --accent-color: #00adb5;
+    --accent-hover: #0097a7;
+    
+    /* الألوان النصية */
+    --text-color: #ffffff;
+    --text-secondary: #a0aec0;
+    --text-muted: #718096;
+    
+    /* ألوان الحالة */
+    --success-color: #10b981;
+    --warning-color: #f59e0b;
+    --error-color: #ef4444;
+    --info-color: #3b82f6;
+    
+    /* ألوان الخلفية */
+    --bg-primary: #0f1419;
+    --bg-secondary: #1e293b;
+    --bg-tertiary: #2d3748;
+    
+    /* الحدود */
+    --border-color: #2d3748;
+    --border-light: #4a5568;
+    
+    /* الظلال */
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    
+    /* الزوايا */
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+    --radius-xl: 1rem;
+    --radius-full: 9999px;
+    
+    /* التحويلات */
+    --transition-fast: 150ms ease;
+    --transition-normal: 250ms ease;
+    --transition-slow: 350ms ease;
+}

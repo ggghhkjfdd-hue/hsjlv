@@ -1,0 +1,9 @@
+{
+  "short_name": "Mashhadati",
+  "name": "Mashhadati - Stream Rooms",
+  "icons": [{"src":"/static/images/icon-192.png","type":"image/png","sizes":"192x192"},{"src":"/static/images/icon-512.png","type":"image/png","sizes":"512x512"}],
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#1a1a2e",
+  "background_color": "#0f1419"
+}

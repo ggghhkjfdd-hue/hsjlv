@@ -1,0 +1,575 @@
+{% extends "base.html" %}
+
+{% block title %}الانضمام إلى غرفة خاصة - {{ room.name }}{% endblock %}
+
+{% block content %}
+<div class="join-private-container">
+    <div class="join-private-card">
+        <div class="join-private-header">
+            <div class="room-icon">
+                <i class="fas fa-lock"></i>
+            </div>
+            <h1 class="join-private-title">غرفة خاصة</h1>
+            <p class="join-private-subtitle">
+                هذه الغرفة محمية بكلمة مرور
+            </p>
+        </div>
+
+        <div class="room-info">
+            <h2 class="room-info-title">{{ room.name }}</h2>
+            <p class="room-info-description">
+                {{ room.description or 'لا يوجد وصف للغرفة' }}
+            </p>
+            
+            <div class="room-details">
+                <div class="detail-item">
+                    <i class="fas fa-hashtag"></i>
+                    <div class="detail-content">
+                        <span class="detail-label">كود الغرفة</span>
+                        <span class="detail-value">{{ room.room_code }}</span>
+                    </div>
+                </div>
+                
+                <div class="detail-item">
+                    <i class="fas fa-users"></i>
+                    <div class="detail-content">
+                        <span class="detail-label">الحد الأقصى</span>
+                        <span class="detail-value">{{ room.max_users }} مستخدمين</span>
+                    </div>
+                </div>
+                
+                <div class="detail-item">
+                    <i class="fas fa-user"></i>
+                    <div class="detail-content">
+                        <span class="detail-label">المضيف</span>
+                        <span class="detail-value">{{ room.creator.username }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <form action="{{ url_for('join_private_room', room_code=room.room_code) }}" method="POST" class="join-form" id="joinPrivateForm">
+            <div class="form-group">
+                <label for="password" class="form-label">
+                    <i class="fas fa-key"></i>
+                    كلمة مرور الغرفة
+                </label>
+                <div class="password-input-group">
+                    <input type="password" 
+                           id="password" 
+                           name="password" 
+                           class="form-input" 
+                           placeholder="أدخل كلمة مرور الغرفة"
+                           required
+                           autofocus>
+                    <button type="button" class="password-toggle" id="togglePassword">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <div class="form-hint">
+                    اطلب كلمة المرور من مضيف الغرفة
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-door-open"></i>
+                    الانضمام إلى الغرفة
+                </button>
+                
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline btn-block">
+                    <i class="fas fa-arrow-right"></i>
+                    العودة إلى لوحة التحكم
+                </a>
+            </div>
+        </form>
+
+        <div class="join-private-footer">
+            <div class="security-notice">
+                <i class="fas fa-shield-alt"></i>
+                <div class="notice-content">
+                    <h4>ملاحظة أمنية</h4>
+                    <p>لا تشارك كلمة مرور الغرفة مع أي شخص غير موثوق</p>
+                </div>
+            </div>
+            
+            <div class="help-links">
+                <a href="#" class="help-link">
+                    <i class="fas fa-question-circle"></i>
+                    نسيت كلمة المرور؟
+                </a>
+                <a href="#" class="help-link">
+                    <i class="fas fa-envelope"></i>
+                    تواصل مع المضيف
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="join-private-side">
+        <div class="side-content">
+            <h3 class="side-title">
+                <i class="fas fa-info-circle"></i>
+                معلومات عن الغرف الخاصة
+            </h3>
+            
+            <div class="features-list">
+                <div class="feature">
+                    <div class="feature-icon">
+                        <i class="fas fa-user-lock"></i>
+                    </div>
+                    <div class="feature-content">
+                        <h4>خصوصية كاملة</h4>
+                        <p>فقط الأشخاص الذين يعرفون كلمة المرور يمكنهم الانضمام</p>
+                    </div>
+                </div>
+                
+                <div class="feature">
+                    <div class="feature-icon">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <div class="feature-content">
+                        <h4>محتوى حصري</h4>
+                        <p>غالباً ما تحتوي على محتوى خاص أو حصري</p>
+                    </div>
+                </div>
+                
+                <div class="feature">
+                    <div class="feature-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="feature-content">
+                        <h4>مجتمع محدود</h4>
+                        <p>تجربة مشاهدة أكثر حميمية مع عدد محدود من الأشخاص</p>
+                    </div>
+                </div>
+                
+                <div class="feature">
+                    <div class="feature-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="feature-content">
+                        <h4>متاحة طوال الوقت</h4>
+                        <p>يمكنك الانضمام في أي وقت باستخدام كلمة المرور</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="guidelines">
+                <h4>إرشادات الانضمام</h4>
+                <ul class="guidelines-list">
+                    <li>احصل على كلمة المرور من المضيف</li>
+                    <li>احترم قواعد الغرفة والمحتوى</li>
+                    <li>لا تشارك المحتوى خارج الغرفة</li>
+                    <li>استمتع بالتجربة مع الآخرين</li>
+                </ul>
+            </div>
+            
+            <div class="stats-side">
+                <div class="stat-side">
+                    <div class="stat-side-number">+1000</div>
+                    <div class="stat-side-label">غرفة خاصة نشطة</div>
+                </div>
+                <div class="stat-side">
+                    <div class="stat-side-number">99%</div>
+                    <div class="stat-side-label">رضى المستخدمين</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Password visibility toggle
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    
+    if (togglePassword && passwordInput) {
+        togglePassword.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.querySelector('i').classList.toggle('fa-eye');
+            this.querySelector('i').classList.toggle('fa-eye-slash');
+        });
+    }
+    
+    // Form validation
+    const form = document.getElementById('joinPrivateForm');
+    form.addEventListener('submit', function(e) {
+        const password = passwordInput.value;
+        
+        if (!password) {
+            e.preventDefault();
+            showToast('يرجى إدخال كلمة مرور الغرفة', 'error');
+            return false;
+        }
+        
+        if (password.length < 4) {
+            e.preventDefault();
+            showToast('كلمة المرور يجب أن تكون 4 أحرف على الأقل', 'error');
+            return false;
+        }
+        
+        // Show loading
+        const submitBtn = this.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري التحقق...';
+    });
+});
+</script>
+{% endblock %}
+
+{% block styles %}
+<style>
+.join-private-container {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.5rem;
+}
+
+.join-private-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    padding: 3rem;
+    max-width: 500px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.join-private-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.room-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+    border: 3px solid var(--accent-color);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: var(--accent-color);
+    margin: 0 auto 1.5rem;
+}
+
+.join-private-title {
+    font-size: 2rem;
+    color: var(--text-color);
+    margin-bottom: 0.5rem;
+}
+
+.join-private-subtitle {
+    color: var(--text-secondary);
+    font-size: 1.125rem;
+}
+
+.room-info {
+    margin-bottom: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.room-info-title {
+    font-size: 1.5rem;
+    color: var(--text-color);
+    margin-bottom: 0.75rem;
+}
+
+.room-info-description {
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+.room-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+}
+
+.detail-item i {
+    font-size: 1.25rem;
+    color: var(--accent-color);
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 173, 181, 0.1);
+    border-radius: var(--radius-md);
+}
+
+.detail-content {
+    flex: 1;
+}
+
+.detail-label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.25rem;
+}
+
+.detail-value {
+    display: block;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.join-form {
+    margin-bottom: 2.5rem;
+}
+
+.password-input-group {
+    position: relative;
+}
+
+.password-toggle {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 0.5rem;
+    font-size: 1.125rem;
+}
+
+.password-toggle:hover {
+    color: var(--accent-color);
+}
+
+.form-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.btn-block {
+    width: 100%;
+    justify-content: center;
+}
+
+.join-private-footer {
+    text-align: center;
+}
+
+.security-notice {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: var(--radius-md);
+    margin-bottom: 1.5rem;
+    text-align: right;
+}
+
+.security-notice i {
+    color: #f59e0b;
+    font-size: 1.5rem;
+}
+
+.notice-content h4 {
+    font-size: 1rem;
+    color: var(--text-color);
+    margin-bottom: 0.25rem;
+}
+
+.notice-content p {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.help-links {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+.help-link {
+    color: var(--accent-color);
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: color var(--transition-fast);
+}
+
+.help-link:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+}
+
+.join-private-side {
+    display: none;
+    max-width: 400px;
+    margin-right: 3rem;
+}
+
+.side-content {
+    position: sticky;
+    top: 2rem;
+}
+
+.side-title {
+    font-size: 1.5rem;
+    color: var(--text-color);
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.features-list {
+    margin-bottom: 2.5rem;
+}
+
+.feature {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.feature-icon {
+    width: 50px;
+    height: 50px;
+    background: rgba(0, 173, 181, 0.1);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent-color);
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.feature-content h4 {
+    font-size: 1rem;
+    color: var(--text-color);
+    margin-bottom: 0.25rem;
+}
+
+.feature-content p {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.guidelines {
+    margin-bottom: 2.5rem;
+    padding: 1.5rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+}
+
+.guidelines h4 {
+    font-size: 1.125rem;
+    color: var(--text-color);
+    margin-bottom: 1rem;
+}
+
+.guidelines-list {
+    list-style: none;
+    padding-right: 0;
+}
+
+.guidelines-list li {
+    color: var(--text-secondary);
+    margin-bottom: 0.75rem;
+    padding-right: 1.5rem;
+    position: relative;
+    line-height: 1.5;
+}
+
+.guidelines-list li:before {
+    content: '✓';
+    position: absolute;
+    right: 0;
+    color: var(--accent-color);
+    font-weight: bold;
+}
+
+.stats-side {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.stat-side {
+    text-align: center;
+    padding: 1.5rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+}
+
+.stat-side-number {
+    font-size: 1.75rem;
+    font-weight: bold;
+    color: var(--accent-color);
+    margin-bottom: 0.25rem;
+}
+
+.stat-side-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+@media (min-width: 1200px) {
+    .join-private-container {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 3rem;
+    }
+    
+    .join-private-side {
+        display: block;
+    }
+    
+    .join-private-card {
+        margin: 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .join-private-card {
+        padding: 2rem 1.5rem;
+    }
+    
+    .room-details {
+        grid-template-columns: 1fr;
+    }
+    
+    .help-links {
+        flex-direction: column;
+        gap: 1rem;
+    }
+}
+</style>
+{% endblock %}

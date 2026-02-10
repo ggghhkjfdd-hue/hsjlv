@@ -1,0 +1,90 @@
+version: '3.8'
+
+services:
+  # تطبيق الويب الرئيسي
+  web:
+    build: .
+    container_name: mashhadati-web
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=${FLASK_ENV:-production}
+      - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
+      - DATABASE_URL=postgresql://${DB_USER:-mashhadati}:${DB_PASSWORD:-password}@db:5432/${DB_NAME:-mashhadati}
+      - REDIS_URL=redis://redis:6379/0
+      - SECURITY_PASSWORD_SALT=${SECURITY_PASSWORD_SALT:-change-me}
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - ./logs:/var/log/mashhadati
+      - ./instance:/app/instance
+    networks:
+      - mashhadati_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # قاعدة البيانات PostgreSQL
+  db:
+    image: postgres:15-alpine
+    container_name: mashhadati-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-mashhadati}
+      POSTGRES_USER: ${DB_USER:-mashhadati}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - mashhadati_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-mashhadati}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis للتخزين المؤقت والجلسات
+  redis:
+    image: redis:7-alpine
+    container_name: mashhadati-redis
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-password}
+    volumes:
+      - redis_data:/data
+    networks:
+      - mashhadati_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Nginx reverse proxy (اختياري)
+  nginx:
+    image: nginx:alpine
+    container_name: mashhadati-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - web
+    networks:
+      - mashhadati_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  mashhadati_network:
+    driver: bridge

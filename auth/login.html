@@ -1,0 +1,466 @@
+{% extends "base.html" %}
+
+{% block title %}تسجيل الدخول - منصة مشاهدتي{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1 class="auth-title">
+                <i class="fas fa-sign-in-alt"></i>
+                تسجيل الدخول
+            </h1>
+            <p class="auth-subtitle">
+                أدخل بيانات حسابك للوصول إلى المنصة
+            </p>
+        </div>
+
+        <form action="{{ url_for('login') }}" method="POST" class="auth-form" id="loginForm">
+            <div class="form-group">
+                <label for="username" class="form-label">
+                    <i class="fas fa-user"></i>
+                    اسم المستخدم أو البريد الإلكتروني
+                </label>
+                <input type="text" 
+                       id="username" 
+                       name="username" 
+                       class="form-input" 
+                       placeholder="أدخل اسم المستخدم أو البريد الإلكتروني"
+                       required
+                       autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">
+                    <i class="fas fa-lock"></i>
+                    كلمة المرور
+                </label>
+                <div class="password-input-group">
+                    <input type="password" 
+                           id="password" 
+                           name="password" 
+                           class="form-input" 
+                           placeholder="أدخل كلمة المرور"
+                           required>
+                    <button type="button" class="password-toggle" id="togglePassword">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <div class="form-options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="remember" id="remember">
+                        <span class="checkmark"></span>
+                        تذكرني
+                    </label>
+                    <a href="#" class="forgot-password">نسيت كلمة المرور؟</a>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+                <i class="fas fa-sign-in-alt"></i>
+                تسجيل الدخول
+            </button>
+
+            <div class="auth-divider">
+                <span>أو</span>
+            </div>
+
+            <div class="social-login">
+                <button type="button" class="btn btn-social btn-google">
+                    <i class="fab fa-google"></i>
+                    تسجيل الدخول بحساب Google
+                </button>
+                <button type="button" class="btn btn-social btn-twitter">
+                    <i class="fab fa-twitter"></i>
+                    تسجيل الدخول بحساب Twitter
+                </button>
+            </div>
+        </form>
+
+        <div class="auth-footer">
+            <p class="auth-footer-text">
+                ليس لديك حساب؟ 
+                <a href="{{ url_for('register') }}" class="auth-footer-link">
+                    إنشاء حساب جديد
+                </a>
+            </p>
+            <a href="{{ url_for('home') }}" class="btn btn-outline btn-sm">
+                <i class="fas fa-home"></i>
+                العودة للرئيسية
+            </a>
+        </div>
+    </div>
+
+    <div class="auth-side">
+        <div class="auth-side-content">
+            <h2 class="auth-side-title">مرحباً بعودتك!</h2>
+            <p class="auth-side-description">
+                سجل دخولك للاستمتاع بميزات المنصة:
+            </p>
+            <ul class="auth-features">
+                <li><i class="fas fa-check-circle"></i> إنشاء غرف مشاهدة خاصة</li>
+                <li><i class="fas fa-check-circle"></i> الدردشة مع الأصدقاء</li>
+                <li><i class="fas fa-check-circle"></i> مشاركة روابط المشاهدة</li>
+                <li><i class="fas fa-check-circle"></i> حفظ التفضيلات والإعدادات</li>
+            </ul>
+            <div class="auth-stats">
+                <div class="stat">
+                    <div class="stat-number">+1000</div>
+                    <div class="stat-label">مستخدم نشط</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">+5000</div>
+                    <div class="stat-label">غرفة نشطة</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">دعم فني</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Toggle password visibility
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    
+    togglePassword.addEventListener('click', function() {
+        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordInput.setAttribute('type', type);
+        this.querySelector('i').classList.toggle('fa-eye');
+        this.querySelector('i').classList.toggle('fa-eye-slash');
+    });
+
+    // Form validation
+    const loginForm = document.getElementById('loginForm');
+    loginForm.addEventListener('submit', function(e) {
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+        
+        if (!username) {
+            e.preventDefault();
+            showToast('يرجى إدخال اسم المستخدم', 'error');
+            return false;
+        }
+        
+        if (!password) {
+            e.preventDefault();
+            showToast('يرجى إدخال كلمة المرور', 'error');
+            return false;
+        }
+        
+        if (password.length < 6) {
+            e.preventDefault();
+            showToast('كلمة المرور يجب أن تكون 6 أحرف على الأقل', 'error');
+            return false;
+        }
+        
+        // Show loading
+        const submitBtn = this.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري تسجيل الدخول...';
+    });
+});
+</script>
+{% endblock %}
+
+{% block styles %}
+<style>
+.auth-container {
+    display: flex;
+    min-height: 80vh;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+
+.auth-card {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 3rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.auth-title {
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.auth-subtitle {
+    color: var(--text-secondary);
+    font-size: 1.125rem;
+}
+
+.auth-form {
+    flex: 1;
+}
+
+.password-input-group {
+    position: relative;
+}
+
+.password-toggle {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 0.5rem;
+    font-size: 1.125rem;
+}
+
+.password-toggle:hover {
+    color: var(--accent-color);
+}
+
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.75rem;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    color: var(--text-secondary);
+    user-select: none;
+}
+
+.checkbox-label input {
+    display: none;
+}
+
+.checkmark {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--border-color);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-fast);
+}
+
+.checkbox-label input:checked + .checkmark {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+}
+
+.checkbox-label input:checked + .checkmark::after {
+    content: '✓';
+    color: white;
+    font-size: 12px;
+}
+
+.forgot-password {
+    color: var(--accent-color);
+    font-size: 0.875rem;
+    transition: color var(--transition-fast);
+}
+
+.forgot-password:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+}
+
+.btn-block {
+    width: 100%;
+    justify-content: center;
+    padding: 1rem;
+    font-size: 1.125rem;
+    margin-top: 1.5rem;
+}
+
+.auth-divider {
+    display: flex;
+    align-items: center;
+    margin: 2rem 0;
+    color: var(--text-secondary);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-color);
+}
+
+.auth-divider span {
+    padding: 0 1rem;
+    font-size: 0.875rem;
+}
+
+.social-login {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.btn-social {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-color);
+    font-weight: 500;
+    transition: all var(--transition-normal);
+}
+
+.btn-social:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-google:hover {
+    background: #DB4437;
+    border-color: #DB4437;
+    color: white;
+}
+
+.btn-twitter:hover {
+    background: #1DA1F2;
+    border-color: #1DA1F2;
+    color: white;
+}
+
+.auth-footer {
+    margin-top: 2rem;
+    text-align: center;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.auth-footer-text {
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+}
+
+.auth-footer-link {
+    color: var(--accent-color);
+    font-weight: 600;
+}
+
+.auth-side {
+    flex: 1;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    padding: 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.auth-side-content {
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.auth-side-title {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    color: var(--text-color);
+}
+
+.auth-side-description {
+    color: var(--text-secondary);
+    margin-bottom: 2rem;
+    line-height: 1.7;
+}
+
+.auth-features {
+    list-style: none;
+    margin-bottom: 3rem;
+}
+
+.auth-features li {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    color: var(--text-color);
+}
+
+.auth-features i {
+    color: var(--accent-color);
+}
+
+.auth-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    text-align: center;
+}
+
+.stat {
+    padding: 1.5rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+}
+
+.stat-number {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--accent-color);
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+@media (max-width: 992px) {
+    .auth-container {
+        flex-direction: column;
+    }
+    
+    .auth-side {
+        display: none;
+    }
+    
+    .auth-card {
+        padding: 2rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .form-options {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    
+    .auth-stats {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

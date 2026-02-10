@@ -1,0 +1,1049 @@
+{% extends "base.html" %}
+
+{% block title %}لوحة التحكم - منصة مشاهدتي{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div class="welcome-section">
+        <h1 class="welcome-title">
+            <i class="fas fa-tachometer-alt"></i>
+            مرحباً {{ username }} 👋
+        </h1>
+        <p class="welcome-subtitle">
+            هذه هي لوحة التحكم الخاصة بك. يمكنك إدارة غرفك والانضمام إلى غرف أخرى.
+        </p>
+    </div>
+    
+    <div class="quick-actions">
+        <a href="{{ url_for('create_room') }}" class="btn btn-primary">
+            <i class="fas fa-plus-circle"></i>
+            إنشاء غرفة جديدة
+        </a>
+        <button class="btn btn-secondary" onclick="copyRoomLink()">
+            <i class="fas fa-link"></i>
+            نسخ رابط الدعوة
+        </button>
+        <button class="btn btn-outline" onclick="refreshRooms()">
+            <i class="fas fa-sync-alt"></i>
+            تحديث
+        </button>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <!-- إحصائيات سريعة -->
+    <div class="stats-section">
+        <h2 class="section-title">
+            <i class="fas fa-chart-line"></i>
+            إحصائياتك
+        </h2>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(45deg, #00adb5, #0097a7);">
+                    <i class="fas fa-door-open"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ user_rooms_count }}</div>
+                    <div class="stat-label">غرف أنشأتها</div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(45deg, #10b981, #059669);">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">0</div>
+                    <div class="stat-label">أعضاء في غرفك</div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(45deg, #8b5cf6, #7c3aed);">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">24</div>
+                    <div class="stat-label">ساعة نشاط</div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(45deg, #f59e0b, #d97706);">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">#1</div>
+                    <div class="stat-label">ترتيبك</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- غرفك النشطة -->
+    <div class="rooms-section">
+        <div class="section-header">
+            <h2 class="section-title">
+                <i class="fas fa-home"></i>
+                غرفك النشطة
+            </h2>
+            <div class="section-actions">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="بحث في الغرف..." id="roomSearch">
+                </div>
+                <select class="filter-select" id="roomFilter">
+                    <option value="all">جميع الغرف</option>
+                    <option value="public">عامة فقط</option>
+                    <option value="private">خاصة فقط</option>
+                </select>
+            </div>
+        </div>
+        
+        {% if rooms %}
+        <div class="rooms-grid" id="roomsContainer">
+            {% for room in rooms %}
+            <div class="room-card" data-room-type="{{ 'private' if room.is_private else 'public' }}">
+                <div class="room-card-header">
+                    <div class="room-title-section">
+                        <h3 class="room-title">{{ room.name }}</h3>
+                        {% if room.is_private %}
+                        <span class="room-badge private">
+                            <i class="fas fa-lock"></i>
+                            خاصة
+                        </span>
+                        {% else %}
+                        <span class="room-badge public">
+                            <i class="fas fa-globe"></i>
+                            عامة
+                        </span>
+                        {% endif %}
+                    </div>
+                    <div class="room-actions">
+                        <button class="btn-icon" onclick="copyRoomCode('{{ room.room_code }}')" 
+                                title="نسخ كود الغرفة">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                        <button class="btn-icon" onclick="shareRoom('{{ room.room_code }}')" 
+                                title="مشاركة الغرفة">
+                            <i class="fas fa-share-alt"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="room-card-body">
+                    <p class="room-description">{{ room.description or 'لا يوجد وصف' }}</p>
+                    
+                    <div class="room-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-video"></i>
+                            <span>{{ room.match_title or 'مشاهدة عامة' }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-user-friends"></i>
+                            <span>{{ room.max_users }} أعضاء</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>{{ room.created_at.strftime('%Y-%m-%d') }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="room-code">
+                        <code>{{ room.room_code }}</code>
+                        <span class="code-label">كود الغرفة</span>
+                    </div>
+                </div>
+                
+                <div class="room-card-footer">
+                    <a href="{{ url_for('room', room_code=room.room_code) }}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-door-open"></i>
+                        دخول الغرفة
+                    </a>
+                    
+                    {% if room.creator_id == session.user_id %}
+                    <button class="btn btn-outline btn-sm" onclick="editRoom('{{ room.room_code }}')">
+                        <i class="fas fa-edit"></i>
+                        تعديل
+                    </button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteRoom('{{ room.room_code }}')">
+                        <i class="fas fa-trash"></i>
+                        حذف
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="empty-state" id="noRoomsFound" style="display: none;">
+            <i class="fas fa-search"></i>
+            <h3>لا توجد غرف تطابق بحثك</h3>
+            <p>حاول بتعديل مصطلحات البحث</p>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-door-closed"></i>
+            <h3>لا توجد غرف نشطة</h3>
+            <p>ابدأ بإنشاء غرفتك الأولى!</p>
+            <a href="{{ url_for('create_room') }}" class="btn btn-primary">
+                <i class="fas fa-plus-circle"></i>
+                إنشاء غرفة جديدة
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- غرف مستخدمين آخرين -->
+    <div class="public-rooms-section">
+        <div class="section-header">
+            <h2 class="section-title">
+                <i class="fas fa-users"></i>
+                غرف عامة نشطة
+            </h2>
+            <button class="btn btn-outline btn-sm" onclick="loadPublicRooms()">
+                <i class="fas fa-sync-alt"></i>
+                تحديث
+            </button>
+        </div>
+        
+        <div class="public-rooms-list" id="publicRooms">
+            <div class="loading-rooms">
+                <div class="spinner"></div>
+                <p>جاري تحميل الغرف العامة...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- الإحصائيات التفصيلية -->
+    <div class="analytics-section">
+        <h2 class="section-title">
+            <i class="fas fa-chart-bar"></i>
+            نشاطك الأخير
+        </h2>
+        
+        <div class="activity-timeline">
+            <div class="activity-item">
+                <div class="activity-icon success">
+                    <i class="fas fa-door-open"></i>
+                </div>
+                <div class="activity-content">
+                    <h4>دخلت غرفة "مباراة اليوم"</h4>
+                    <p>منذ 2 ساعة</p>
+                </div>
+            </div>
+            
+            <div class="activity-item">
+                <div class="activity-icon info">
+                    <i class="fas fa-comment"></i>
+                </div>
+                <div class="activity-content">
+                    <h4>أرسلت 5 رسائل في الدردشة</h4>
+                    <p>منذ 3 ساعات</p>
+                </div>
+            </div>
+            
+            <div class="activity-item">
+                <div class="activity-icon warning">
+                    <i class="fas fa-video"></i>
+                </div>
+                <div class="activity-content">
+                    <h4>أضفت رابط مشاهدة جديد</h4>
+                    <p>منذ 5 ساعات</p>
+                </div>
+            </div>
+            
+            <div class="activity-item">
+                <div class="activity-icon primary">
+                    <i class="fas fa-home"></i>
+                </div>
+                <div class="activity-content">
+                    <h4>أنشأت غرفة "مسلسلات رمضان"</h4>
+                    <p>منذ يومين</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize dashboard features
+    initRoomSearch();
+    initRoomFilter();
+    loadPublicRooms();
+});
+
+function initRoomSearch() {
+    const searchInput = document.getElementById('roomSearch');
+    const roomsContainer = document.getElementById('roomsContainer');
+    const noRoomsFound = document.getElementById('noRoomsFound');
+    
+    if (!searchInput || !roomsContainer) return;
+    
+    searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        const roomCards = roomsContainer.querySelectorAll('.room-card');
+        let visibleCount = 0;
+        
+        roomCards.forEach(card => {
+            const title = card.querySelector('.room-title').textContent.toLowerCase();
+            const description = card.querySelector('.room-description').textContent.toLowerCase();
+            
+            if (title.includes(searchTerm) || description.includes(searchTerm)) {
+                card.style.display = 'block';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+        
+        // Show/hide no results message
+        if (visibleCount === 0 && searchTerm.length > 0) {
+            noRoomsFound.style.display = 'block';
+            roomsContainer.style.display = 'none';
+        } else {
+            noRoomsFound.style.display = 'none';
+            roomsContainer.style.display = 'grid';
+        }
+    });
+}
+
+function initRoomFilter() {
+    const filterSelect = document.getElementById('roomFilter');
+    const roomsContainer = document.getElementById('roomsContainer');
+    
+    if (!filterSelect || !roomsContainer) return;
+    
+    filterSelect.addEventListener('change', function() {
+        const filterValue = this.value;
+        const roomCards = roomsContainer.querySelectorAll('.room-card');
+        
+        roomCards.forEach(card => {
+            const roomType = card.getAttribute('data-room-type');
+            
+            if (filterValue === 'all' || roomType === filterValue) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    });
+}
+
+async function loadPublicRooms() {
+    const publicRoomsContainer = document.getElementById('publicRooms');
+    if (!publicRoomsContainer) return;
+    
+    // Show loading
+    publicRoomsContainer.innerHTML = `
+        <div class="loading-rooms">
+            <div class="spinner"></div>
+            <p>جاري تحميل الغرف العامة...</p>
+        </div>
+    `;
+    
+    try {
+        // Simulate API call
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        // Mock data (in real app, fetch from API)
+        const mockRooms = [
+            {
+                name: "مباراة الكلاسيكو",
+                description: "مشاهدة مباراة ريال مدريد وبرشلونة",
+                room_code: "ABC123",
+                user_count: 15,
+                is_private: false
+            },
+            {
+                name: "مسلسلات رمضان",
+                description: "مشاهدة أحدث مسلسلات رمضان 2024",
+                room_code: "XYZ789",
+                user_count: 8,
+                is_private: false
+            },
+            {
+                name: "أفلام الرعب",
+                description: "عشاق أفلام الرعب يجتمعون هنا",
+                room_code: "DEF456",
+                user_count: 5,
+                is_private: false
+            }
+        ];
+        
+        // Render rooms
+        publicRoomsContainer.innerHTML = mockRooms.map(room => `
+            <div class="public-room-item">
+                <div class="public-room-info">
+                    <h4 class="public-room-title">${room.name}</h4>
+                    <p class="public-room-description">${room.description}</p>
+                    <div class="public-room-meta">
+                        <span class="user-count">
+                            <i class="fas fa-users"></i>
+                            ${room.user_count} مستخدم
+                        </span>
+                        <span class="room-code">
+                            <i class="fas fa-hashtag"></i>
+                            ${room.room_code}
+                        </span>
+                    </div>
+                </div>
+                <a href="/room/${room.room_code}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-door-open"></i>
+                    انضم
+                </a>
+            </div>
+        `).join('');
+        
+    } catch (error) {
+        console.error('Error loading public rooms:', error);
+        publicRoomsContainer.innerHTML = `
+            <div class="error-state">
+                <i class="fas fa-exclamation-circle"></i>
+                <p>فشل في تحميل الغرف العامة</p>
+                <button class="btn btn-outline btn-sm" onclick="loadPublicRooms()">
+                    <i class="fas fa-redo"></i>
+                    حاول مرة أخرى
+                </button>
+            </div>
+        `;
+    }
+}
+
+function copyRoomCode(roomCode) {
+    navigator.clipboard.writeText(roomCode).then(() => {
+        showToast('تم نسخ كود الغرفة: ' + roomCode, 'success');
+    }).catch(err => {
+        console.error('Failed to copy:', err);
+        showToast('فشل النسخ', 'error');
+    });
+}
+
+function copyRoomLink() {
+    const roomLink = window.location.origin + '/dashboard';
+    navigator.clipboard.writeText(roomLink).then(() => {
+        showToast('تم نسخ رابط الدعوة', 'success');
+    });
+}
+
+function shareRoom(roomCode) {
+    const roomLink = window.location.origin + '/room/' + roomCode;
+    
+    if (navigator.share) {
+        navigator.share({
+            title: 'انضم إلى غرفتي على منصة مشاهدتي',
+            text: 'انضم إلي لمشاهدة المحتوى معاً!',
+            url: roomLink,
+        }).catch(console.error);
+    } else {
+        copyRoomCode(roomCode);
+    }
+}
+
+function refreshRooms() {
+    window.location.reload();
+}
+
+function editRoom(roomCode) {
+    showToast('ميزة التعديل قريباً...', 'info');
+}
+
+function deleteRoom(roomCode) {
+    if (confirm('هل أنت متأكد من حذف هذه الغرفة؟ هذا الإجراء لا يمكن التراجع عنه.')) {
+        // In real app, make API call to delete room
+        showToast('جاري حذف الغرفة...', 'info');
+        
+        // Simulate API call
+        setTimeout(() => {
+            showToast('تم حذف الغرفة', 'success');
+            // Refresh page after deletion
+            setTimeout(() => window.location.reload(), 1000);
+        }, 1500);
+    }
+}
+</script>
+{% endblock %}
+
+{% block styles %}
+<style>
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+}
+
+.welcome-section {
+    flex: 1;
+    min-width: 300px;
+}
+
+.welcome-title {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.welcome-subtitle {
+    color: var(--text-secondary);
+    font-size: 1.125rem;
+    line-height: 1.6;
+}
+
+.quick-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 2rem;
+}
+
+.stats-section {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.rooms-section {
+    grid-column: 1 / span 2;
+    grid-row: 2;
+}
+
+.public-rooms-section {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.analytics-section {
+    grid-column: 1 / span 2;
+    grid-row: 3;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    transition: all var(--transition-normal);
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--accent-color);
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    color: white;
+}
+
+.stat-content {
+    flex: 1;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--text-color);
+    line-height: 1;
+}
+
+.stat-label {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.section-title {
+    font-size: 1.5rem;
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.section-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.search-box {
+    position: relative;
+    min-width: 250px;
+}
+
+.search-box i {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+}
+
+.search-box input {
+    width: 100%;
+    padding: 0.75rem 1rem 0.75rem 2.5rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-color);
+    font-size: 1rem;
+    transition: all var(--transition-fast);
+}
+
+.search-box input:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px rgba(0, 173, 181, 0.2);
+}
+
+.filter-select {
+    padding: 0.75rem 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-color);
+    font-size: 1rem;
+    cursor: pointer;
+    min-width: 120px;
+}
+
+.rooms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+}
+
+.room-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: all var(--transition-normal);
+}
+
+.room-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-xl);
+    border-color: var(--accent-color);
+}
+
+.room-card-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.room-title-section {
+    flex: 1;
+}
+
+.room-title {
+    font-size: 1.25rem;
+    color: var(--text-color);
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+}
+
+.room-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-full);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.room-badge.private {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.room-badge.public {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.room-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-icon {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-color);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.btn-icon:hover {
+    background: rgba(0, 173, 181, 0.1);
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+}
+
+.room-card-body {
+    padding: 1.5rem;
+}
+
+.room-description {
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+    overflow: hidden;
+
+    /* fallback */
+    max-height: calc(1.6em * 2);
+
+    /* webkit solution */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+
+.room-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--text-color);
+    font-size: 0.875rem;
+}
+
+.meta-item i {
+    color: var(--accent-color);
+    width: 20px;
+}
+
+.room-code {
+    background: rgba(0, 173, 181, 0.1);
+    border: 1px solid rgba(0, 173, 181, 0.3);
+    border-radius: var(--radius-md);
+    padding: 0.75rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.room-code code {
+    font-family: monospace;
+    font-size: 1.125rem;
+    font-weight: bold;
+    color: var(--accent-color);
+    direction: ltr;
+    display: block;
+}
+
+.code-label {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+.room-card-footer {
+    padding: 1.25rem 1.5rem;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.btn-sm {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+}
+
+.btn-danger {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.btn-danger:hover {
+    background: #ef4444;
+    color: white;
+    border-color: #ef4444;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: rgba(255, 255, 255, 0.02);
+    border: 2px dashed var(--border-color);
+    border-radius: var(--radius-lg);
+}
+
+.empty-state i {
+    font-size: 4rem;
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+}
+
+.empty-state h3 {
+    font-size: 1.5rem;
+    margin-bottom: 0.75rem;
+    color: var(--text-color);
+}
+
+.empty-state p {
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+}
+
+.public-rooms-list {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+.public-room-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    transition: all var(--transition-fast);
+}
+
+.public-room-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.public-room-item:last-child {
+    border-bottom: none;
+}
+
+.public-room-info {
+    flex: 1;
+    margin-left: 1rem;
+}
+
+.public-room-title {
+    font-size: 1.125rem;
+    color: var(--text-color);
+    margin-bottom: 0.25rem;
+}
+
+.public-room-description {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    margin-bottom: 0.75rem;
+    line-height: 1.5;
+}
+
+.public-room-meta {
+    display: flex;
+    gap: 1.5rem;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.public-room-meta i {
+    margin-left: 0.25rem;
+}
+
+.loading-rooms {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-secondary);
+}
+
+.loading-rooms .spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(0, 173, 181, 0.3);
+    border-top-color: var(--accent-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 1rem;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.error-state {
+    text-align: center;
+    padding: 3rem;
+}
+
+.error-state i {
+    font-size: 3rem;
+    color: var(--error-color);
+    margin-bottom: 1rem;
+}
+
+.activity-timeline {
+    margin-top: 1.5rem;
+}
+
+.activity-item {
+    display: flex;
+    gap: 1rem;
+    padding: 1.25rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.125rem;
+}
+
+.activity-icon.success {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+}
+
+.activity-icon.info {
+    background: rgba(59, 130, 246, 0.1);
+    color: #3b82f6;
+}
+
+.activity-icon.warning {
+    background: rgba(245, 158, 11, 0.1);
+    color: #f59e0b;
+}
+
+.activity-icon.primary {
+    background: rgba(0, 173, 181, 0.1);
+    color: var(--accent-color);
+}
+
+.activity-content {
+    flex: 1;
+}
+
+.activity-content h4 {
+    font-size: 1rem;
+    color: var(--text-color);
+    margin-bottom: 0.25rem;
+}
+
+.activity-content p {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+@media (max-width: 1200px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .stats-section,
+    .rooms-section,
+    .public-rooms-section,
+    .analytics-section {
+        grid-column: 1;
+    }
+    
+    .rooms-section {
+        grid-row: 2;
+    }
+    
+    .public-rooms-section {
+        grid-row: 3;
+    }
+    
+    .analytics-section {
+        grid-row: 4;
+    }
+}
+
+@media (max-width: 768px) {
+    .dashboard-header {
+        flex-direction: column;
+    }
+    
+    .rooms-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .room-card-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .room-actions {
+        align-self: flex-end;
+    }
+    
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .search-box {
+        min-width: 100%;
+    }
+}
+</style>
+{% endblock %}

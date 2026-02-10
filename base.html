@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="description" content="منصة مشاهدتي - شاهد المحتوى مع أصدقائك أونلاين">
+    <meta name="keywords" content="مشاهدة جماعية, أفلام, مسلسلات, رياضة, بث مباشر">
+    <meta name="author" content="منصة مشاهدتي">
+    
+    <title>{% block title %}منصة مشاهدتي{% endblock %}</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS الرئيسي -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/variables.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    
+    <!-- CSS حسب الصفحة -->
+    {% block styles %}{% endblock %}
+
+    {% block head_extras %}{% endblock %}
+    
+    <!-- Meta Tags للشبكات الاجتماعية -->
+    <meta property="og:title" content="منصة مشاهدتي">
+    <meta property="og:description" content="شاهد المحتوى مع أصدقائك أونلاين">
+    <meta property="og:image" content="{{ url_for('static', filename='images/logo.png', _external=True) }}">
+    <meta property="og:url" content="{{ request.url_root }}">
+    <meta name="twitter:card" content="summary_large_image">
+    
+    <!-- منع التخزين المؤقت في التطوير -->
+    {% if config.DEBUG %}
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    {% endif %}
+    
+    <!-- ألوان Theme -->
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="msapplication-navbutton-color" content="#1a1a2e">
+    <meta name="apple-mobile-web-app-status-bar-style" content="#1a1a2e">
+    <link rel="manifest" href="{{ url_for('static', filename='js/manifest.json') }}">
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</head>
+<body>
+    <!-- شريط التنقل العلوي -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <!-- الشعار -->
+            <div class="nav-brand">
+                <a href="{{ url_for('home') }}" class="logo-link">
+                    <i class="fas fa-play-circle logo-icon"></i>
+                    <span class="logo-text">مشاهدتي</span>
+                </a>
+            </div>
+            
+            <!-- روابط التنقل -->
+            <div class="nav-menu" id="navMenu">
+                {% if session.user_id %}
+                <a href="{{ url_for('dashboard') }}" class="nav-link">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>لوحة التحكم</span>
+                </a>
+                <a href="{{ url_for('create_room') }}" class="nav-link create-room-btn">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>إنشاء غرفة</span>
+                </a>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="nav-link">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span>تسجيل الدخول</span>
+                </a>
+                <a href="{{ url_for('register') }}" class="nav-link register-btn">
+                    <i class="fas fa-user-plus"></i>
+                    <span>إنشاء حساب</span>
+                </a>
+                {% endif %}
+            </div>
+            
+            <!-- معلومات المستخدم -->
+            {% if session.user_id %}
+            <div class="user-menu">
+                <div class="user-info" id="userDropdown">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span class="username">{{ session.username }}</span>
+                    <i class="fas fa-chevron-down dropdown-icon"></i>
+                </div>
+                <div class="dropdown-menu" id="userDropdownMenu">
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-user-circle"></i>
+                        <span>الملف الشخصي</span>
+                    </a>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-cog"></i>
+                        <span>الإعدادات</span>
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a href="{{ url_for('logout') }}" class="dropdown-item logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>تسجيل الخروج</span>
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+            
+                    <!-- زر القائمة في الجوال -->
+                    <button class="nav-toggle" id="navToggle" aria-label="قائمة التنقل" aria-expanded="false" aria-controls="navMenu">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- رسائل التنبيه (Flash Messages) -->
+    <div class="flash-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">
+                        <div class="flash-content">
+                            {% if category == 'success' %}
+                                <i class="fas fa-check-circle"></i>
+                            {% elif category == 'error' %}
+                                <i class="fas fa-exclamation-circle"></i>
+                            {% elif category == 'warning' %}
+                                <i class="fas fa-exclamation-triangle"></i>
+                            {% else %}
+                                <i class="fas fa-info-circle"></i>
+                            {% endif %}
+                            <span>{{ message }}</span>
+                        </div>
+                        <button class="flash-close" onclick="this.parentElement.style.display='none'">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- التذييل -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3 class="footer-title">
+                    <i class="fas fa-play-circle"></i>
+                    منصة مشاهدتي
+                </h3>
+                <p class="footer-description">
+                    منصة عربية لمشاهدة المحتوى مع الأصدقاء والعائلة أونلاين.
+                    تجربة مشاهدة جماعية فريدة.
+                </p>
+            </div>
+            
+            <div class="footer-section">
+                <h3 class="footer-title">روابط سريعة</h3>
+                <ul class="footer-links">
+                    <li><a href="{{ url_for('home') }}">الرئيسية</a></li>
+                    <li><a href="{{ url_for('dashboard') }}">لوحة التحكم</a></li>
+                    <li><a href="{{ url_for('create_room') }}">إنشاء غرفة</a></li>
+                    {% if not session.user_id %}
+                    <li><a href="{{ url_for('login') }}">تسجيل الدخول</a></li>
+                    <li><a href="{{ url_for('register') }}">إنشاء حساب</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3 class="footer-title">تواصل معنا</h3>
+                <div class="social-links">
+                    <a href="#" class="social-link" title="تويتر">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="social-link" title="فيسبوك">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="#" class="social-link" title="انستغرام">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#" class="social-link" title="تيليجرام">
+                        <i class="fab fa-telegram"></i>
+                    </a>
+                </div>
+                <p class="contact-email">
+                    <i class="fas fa-envelope"></i>
+                    support@mashhadati.com
+                </p>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p class="copyright">
+                &copy; 2024 منصة مشاهدتي. جميع الحقوق محفوظة.
+                <span class="version">الإصدار 1.0.0</span>
+            </p>
+            <div class="footer-links-bottom">
+                <a href="#">شروط الاستخدام</a>
+                <a href="#">سياسة الخصوصية</a>
+                <a href="#">المساعدة</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- نافذة التحميل -->
+    <div id="loading-overlay" style="display: none;">
+        <div class="loading-spinner">
+            <div class="spinner-circle"></div>
+            <p class="loading-text">جاري التحميل...</p>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/interactions.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/pwaregister.js') }}"></script>
+    
+    <!-- JavaScript حسب الصفحة -->
+    {% block scripts %}{% endblock %}
+    
+    <script>
+        // تهيئة عامة
+        document.addEventListener('DOMContentLoaded', function() {
+            // إغلاق رسائل التنبيه بعد 5 ثواني
+            setTimeout(() => {
+                document.querySelectorAll('.flash-message').forEach(msg => {
+                    msg.style.opacity = '0';
+                    setTimeout(() => msg.remove(), 300);
+                });
+            }, 5000);
+            
+            // القائمة المنسدلة للمستخدم
+            const userDropdown = document.getElementById('userDropdown');
+            const userDropdownMenu = document.getElementById('userDropdownMenu');
+            
+            if (userDropdown) {
+                userDropdown.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    userDropdownMenu.classList.toggle('show');
+                });
+                
+                // إغلاق القائمة عند النقر خارجها
+                document.addEventListener('click', function() {
+                    userDropdownMenu.classList.remove('show');
+                });
+            }
+            
+            // زر القائمة في الجوال
+            const navToggle = document.getElementById('navToggle');
+            const navMenu = document.getElementById('navMenu');
+            
+            if (navToggle && navMenu) {
+                navToggle.addEventListener('click', function() {
+                    navMenu.classList.toggle('show');
+                    this.querySelector('i').classList.toggle('fa-bars');
+                    this.querySelector('i').classList.toggle('fa-times');
+                });
+            }
+            
+            // منع إرسال النماذج المزدوجة
+            document.querySelectorAll('form').forEach(form => {
+                form.addEventListener('submit', function() {
+                    const submitBtn = this.querySelector('button[type="submit"]');
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري المعالجة...';
+                    }
+                });
+            });
+        });
+        
+        // دوال مساعدة
+        function showLoading() {
+            document.getElementById('loading-overlay').style.display = 'flex';
+        }
+        
+        function hideLoading() {
+            document.getElementById('loading-overlay').style.display = 'none';
+        }
+        
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = `
+                <div class="toast-content">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+                <button class="toast-close" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

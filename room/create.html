@@ -1,0 +1,1003 @@
+{% extends "base.html" %}
+
+{% block title %}إنشاء غرفة جديدة - منصة مشاهدتي{% endblock %}
+
+{% block content %}
+<div class="create-room-container">
+    <div class="create-room-header">
+        <h1 class="create-room-title">
+            <i class="fas fa-plus-circle"></i>
+            إنشاء غرفة جديدة
+        </h1>
+        <p class="create-room-subtitle">
+            أنشئ غرفة لمشاهدة المحتوى مع أصدقائك وشاركهم كود الدخول
+        </p>
+    </div>
+
+    <div class="create-room-content">
+        <div class="room-form-section">
+            <form action="{{ url_for('create_room') }}" method="POST" class="room-form" id="createRoomForm">
+                <!-- معلومات الغرفة الأساسية -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <i class="fas fa-info-circle"></i>
+                            معلومات الغرفة الأساسية
+                        </h3>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="room_name" class="form-label required">
+                            <i class="fas fa-heading"></i>
+                            اسم الغرفة
+                        </label>
+                        <input type="text" 
+                               id="room_name" 
+                               name="room_name" 
+                               class="form-input" 
+                               placeholder="مثال: مشاهدة مباراة اليوم"
+                               required
+                               maxlength="100">
+                        <div class="form-hint">
+                            اسم يميز غرفتك عن غيرها
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="match_title" class="form-label required">
+                            <i class="fas fa-film"></i>
+                            عنوان المحتوى
+                        </label>
+                        <input type="text" 
+                               id="match_title" 
+                               name="match_title" 
+                               class="form-input" 
+                               placeholder="مثال: فيلم Avengers أو مباراة ريال مدريد"
+                               required
+                               maxlength="200">
+                        <div class="form-hint">
+                            ما الذي ستشاهدونه في هذه الغرفة؟
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description" class="form-label">
+                            <i class="fas fa-align-left"></i>
+                            وصف الغرفة
+                        </label>
+                        <textarea id="description" 
+                                  name="description" 
+                                  class="form-textarea" 
+                                  placeholder="وصف قصير للغرفة ومحتواها..."
+                                  rows="3"
+                                  maxlength="300"></textarea>
+                        <div class="form-hint">
+                            اختياري - وصف يساعد الآخرين على فهم محتوى الغرفة
+                        </div>
+                    </div>
+                </div>
+
+                <!-- إعدادات الغرفة -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <i class="fas fa-cog"></i>
+                            إعدادات الغرفة
+                        </h3>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="max_users" class="form-label">
+                                <i class="fas fa-users"></i>
+                                الحد الأقصى للمستخدمين
+                            </label>
+                            <select id="max_users" name="max_users" class="form-select">
+                                <option value="10">10 مستخدمين</option>
+                                <option value="20">20 مستخدمين</option>
+                                <option value="30">30 مستخدمين</option>
+                                <option value="50">50 مستخدمين</option>
+                                <option value="100">100 مستخدمين</option>
+                            </select>
+                            <div class="form-hint">
+                                عدد المستخدمين المسموح بهم في الغرفة
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="match_time" class="form-label">
+                                <i class="fas fa-clock"></i>
+                                وقت البث (اختياري)
+                            </label>
+                            <input type="datetime-local" 
+                                   id="match_time" 
+                                   name="match_time" 
+                                   class="form-input">
+                            <div class="form-hint">
+                                متى تبدأ مشاهدة المحتوى؟
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- الخصوصية والأمان -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <i class="fas fa-shield-alt"></i>
+                            الخصوصية والأمان
+                        </h3>
+                    </div>
+
+                    <div class="privacy-options">
+                        <div class="privacy-option" onclick="togglePrivacy('public')">
+                            <div class="option-content">
+                                <div class="option-icon public">
+                                    <i class="fas fa-globe"></i>
+                                </div>
+                                <div class="option-text">
+                                    <h4>غرفة عامة</h4>
+                                    <p>يمكن لأي شخص الانضمام باستخدام كود الغرفة</p>
+                                </div>
+                                <div class="option-radio">
+                                    <input type="radio" 
+                                           name="is_private" 
+                                           id="public" 
+                                           value="0" 
+                                           checked
+                                           onclick="togglePrivacy('public')">
+                                    <span class="radio-checkmark"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="privacy-option" onclick="togglePrivacy('private')">
+                            <div class="option-content">
+                                <div class="option-icon private">
+                                    <i class="fas fa-lock"></i>
+                                </div>
+                                <div class="option-text">
+                                    <h4>غرفة خاصة</h4>
+                                    <p>يحتاج المستخدمون إلى كلمة مرور للانضمام</p>
+                                </div>
+                                <div class="option-radio">
+                                    <input type="radio" 
+                                           name="is_private" 
+                                           id="private" 
+                                           value="1"
+                                           onclick="togglePrivacy('private')">
+                                    <span class="radio-checkmark"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="password-field" id="passwordField" style="display: none;">
+                        <div class="form-group">
+                            <label for="password" class="form-label">
+                                <i class="fas fa-key"></i>
+                                كلمة مرور الغرفة
+                            </label>
+                            <div class="password-input-group">
+                                <input type="password" 
+                                       id="password" 
+                                       name="password" 
+                                       class="form-input" 
+                                       placeholder="أدخل كلمة مرور قوية"
+                                       minlength="4">
+                                <button type="button" class="password-toggle" id="togglePassword">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="form-hint">
+                                يجب أن تكون كلمة المرور 4 أحرف على الأقل
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- معاينة الغرفة -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <i class="fas fa-eye"></i>
+                            معاينة الغرفة
+                        </h3>
+                    </div>
+
+                    <div class="room-preview">
+                        <div class="preview-header">
+                            <h4 id="previewRoomName">اسم الغرفة</h4>
+                            <span class="preview-badge" id="previewPrivacy">عامة</span>
+                        </div>
+                        <div class="preview-content">
+                            <p id="previewMatchTitle">عنوان المحتوى</p>
+                            <p id="previewDescription">وصف الغرفة...</p>
+                            <div class="preview-details">
+                                <div class="preview-detail">
+                                    <i class="fas fa-users"></i>
+                                    <span id="previewMaxUsers">10 مستخدمين</span>
+                                </div>
+                                <div class="preview-detail">
+                                    <i class="fas fa-shield-alt"></i>
+                                    <span id="previewSecurity">عامة</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="preview-footer">
+                            <div class="room-code-preview">
+                                <code>XXXXXX</code>
+                                <span>كود الغرفة</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- أزرار الإجراء -->
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus-circle"></i>
+                        إنشاء الغرفة
+                    </button>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline btn-lg">
+                        <i class="fas fa-times"></i>
+                        إلغاء
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <div class="room-guide-section">
+            <div class="guide-card">
+                <h3 class="guide-title">
+                    <i class="fas fa-lightbulb"></i>
+                    نصائح لإنشاء غرفة ناجحة
+                </h3>
+                
+                <div class="guide-tips">
+                    <div class="tip">
+                        <div class="tip-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="tip-content">
+                            <h4>اختر اسمًا واضحًا</h4>
+                            <p>استخدم أسماء تصف محتوى الغرفة بوضوح</p>
+                        </div>
+                    </div>
+                    
+                    <div class="tip">
+                        <div class="tip-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="tip-content">
+                            <h4>أضف وصفًا تفصيليًا</h4>
+                            <p>سيساعد الوصف الآخرين على فهم محتوى الغرفة</p>
+                        </div>
+                    </div>
+                    
+                    <div class="tip">
+                        <div class="tip-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="tip-content">
+                            <h4>اختر الخصوصية المناسبة</h4>
+                            <p>استخدم الغرف الخاصة للمحتوى الحصري</p>
+                        </div>
+                    </div>
+                    
+                    <div class="tip">
+                        <div class="tip-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="tip-content">
+                            <h4>حدد عدد المستخدمين</h4>
+                            <p>اختر العدد المناسب بناءً على المحتوى</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="guide-actions">
+                    <h4>شارك الغرفة بسهولة</h4>
+                    <p>بعد الإنشاء، يمكنك:</p>
+                    <ul class="share-options">
+                        <li><i class="fas fa-copy"></i> نسخ كود الغرفة</li>
+                        <li><i class="fas fa-share-alt"></i> مشاركة الرابط</li>
+                        <li><i class="fas fa-qrcode"></i> إنشاء QR Code</li>
+                        <li><i class="fas fa-envelope"></i> إرسال دعوات بالبريد</li>
+                    </ul>
+                </div>
+                
+                <div class="guide-stats">
+                    <h4>إحصائيات سريعة</h4>
+                    <div class="stats-mini">
+                        <div class="stat-mini">
+                            <div class="stat-mini-number">+5000</div>
+                            <div class="stat-mini-label">غرفة نشطة</div>
+                        </div>
+                        <div class="stat-mini">
+                            <div class="stat-mini-number">98%</div>
+                            <div class="stat-mini-label">رضى المستخدمين</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize form
+    initFormPreview();
+    initPasswordToggle();
+    
+    // Form validation
+    const form = document.getElementById('createRoomForm');
+    form.addEventListener('submit', function(e) {
+        if (!validateForm()) {
+            e.preventDefault();
+            return false;
+        }
+        
+        // Show loading
+        const submitBtn = this.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري إنشاء الغرفة...';
+    });
+});
+
+function initFormPreview() {
+    // Update preview on input changes
+    const inputs = ['room_name', 'match_title', 'description', 'max_users'];
+    
+    inputs.forEach(inputId => {
+        const input = document.getElementById(inputId);
+        if (input) {
+            input.addEventListener('input', updatePreview);
+            input.addEventListener('change', updatePreview);
+        }
+    });
+    
+    // Initial update
+    updatePreview();
+}
+
+function initPasswordToggle() {
+    const toggleBtn = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    
+    if (toggleBtn && passwordInput) {
+        toggleBtn.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.querySelector('i').classList.toggle('fa-eye');
+            this.querySelector('i').classList.toggle('fa-eye-slash');
+        });
+    }
+}
+
+function togglePrivacy(type) {
+    const publicRadio = document.getElementById('public');
+    const privateRadio = document.getElementById('private');
+    const passwordField = document.getElementById('passwordField');
+    const passwordInput = document.getElementById('password');
+    
+    if (type === 'private') {
+        privateRadio.checked = true;
+        passwordField.style.display = 'block';
+        if (passwordInput) {
+            passwordInput.required = true;
+        }
+    } else {
+        publicRadio.checked = true;
+        passwordField.style.display = 'none';
+        if (passwordInput) {
+            passwordInput.required = false;
+            passwordInput.value = '';
+        }
+    }
+    
+    updatePreview();
+}
+
+function updatePreview() {
+    // Room name
+    const roomNameInput = document.getElementById('room_name');
+    const previewRoomName = document.getElementById('previewRoomName');
+    if (roomNameInput && previewRoomName) {
+        previewRoomName.textContent = roomNameInput.value || 'اسم الغرفة';
+    }
+    
+    // Match title
+    const matchTitleInput = document.getElementById('match_title');
+    const previewMatchTitle = document.getElementById('previewMatchTitle');
+    if (matchTitleInput && previewMatchTitle) {
+        previewMatchTitle.textContent = matchTitleInput.value || 'عنوان المحتوى';
+    }
+    
+    // Description
+    const descriptionInput = document.getElementById('description');
+    const previewDescription = document.getElementById('previewDescription');
+    if (descriptionInput && previewDescription) {
+        previewDescription.textContent = descriptionInput.value || 'وصف الغرفة...';
+    }
+    
+    // Max users
+    const maxUsersSelect = document.getElementById('max_users');
+    const previewMaxUsers = document.getElementById('previewMaxUsers');
+    if (maxUsersSelect && previewMaxUsers) {
+        previewMaxUsers.textContent = `${maxUsersSelect.value} مستخدمين`;
+    }
+    
+    // Privacy
+    const isPrivate = document.getElementById('private').checked;
+    const previewPrivacy = document.getElementById('previewPrivacy');
+    const previewSecurity = document.getElementById('previewSecurity');
+    
+    if (previewPrivacy && previewSecurity) {
+        if (isPrivate) {
+            previewPrivacy.textContent = 'خاصة';
+            previewPrivacy.className = 'preview-badge private';
+            previewSecurity.textContent = 'خاصة - تحتاج كلمة مرور';
+        } else {
+            previewPrivacy.textContent = 'عامة';
+            previewPrivacy.className = 'preview-badge public';
+            previewSecurity.textContent = 'عامة - مفتوحة للجميع';
+        }
+    }
+}
+
+function validateForm() {
+    const roomName = document.getElementById('room_name').value.trim();
+    const matchTitle = document.getElementById('match_title').value.trim();
+    const isPrivate = document.getElementById('private').checked;
+    const password = document.getElementById('password').value;
+    
+    // Validate room name
+    if (!roomName) {
+        showToast('يرجى إدخال اسم الغرفة', 'error');
+        document.getElementById('room_name').focus();
+        return false;
+    }
+    
+    if (roomName.length < 3) {
+        showToast('اسم الغرفة يجب أن يكون 3 أحرف على الأقل', 'error');
+        return false;
+    }
+    
+    // Validate match title
+    if (!matchTitle) {
+        showToast('يرجى إدخال عنوان المحتوى', 'error');
+        document.getElementById('match_title').focus();
+        return false;
+    }
+    
+    // Validate password for private rooms
+    if (isPrivate && (!password || password.length < 4)) {
+        showToast('كلمة مرور الغرفة يجب أن تكون 4 أحرف على الأقل', 'error');
+        document.getElementById('password').focus();
+        return false;
+    }
+    
+    return true;
+}
+
+// Generate random room code for preview
+function generateRoomCode() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let code = '';
+    for (let i = 0; i < 6; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return code;
+}
+</script>
+{% endblock %}
+
+{% block styles %}
+<style>
+.create-room-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+}
+
+.create-room-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.create-room-title {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.create-room-subtitle {
+    color: var(--text-secondary);
+    font-size: 1.25rem;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+.create-room-content {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 3rem;
+}
+
+.room-form-section {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    padding: 2.5rem;
+}
+
+.form-section {
+    margin-bottom: 3rem;
+}
+
+.form-section:last-child {
+    margin-bottom: 0;
+}
+
+.section-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.section-title {
+    font-size: 1.5rem;
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.form-label.required::after {
+    content: ' *';
+    color: var(--error-color);
+}
+
+.form-textarea {
+    width: 100%;
+    padding: 0.875rem 1.25rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-color);
+    font-size: 1rem;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 100px;
+    transition: all var(--transition-fast);
+}
+
+.form-textarea:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px rgba(0, 173, 181, 0.2);
+}
+
+.privacy-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.privacy-option {
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+}
+
+.privacy-option:hover {
+    border-color: var(--accent-color);
+    transform: translateY(-3px);
+}
+
+.privacy-option.selected {
+    border-color: var(--accent-color);
+    background: rgba(0, 173, 181, 0.05);
+}
+
+.option-content {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.option-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+}
+
+.option-icon.public {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+}
+
+.option-icon.private {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+}
+
+.option-text {
+    flex: 1;
+}
+
+.option-text h4 {
+    font-size: 1.125rem;
+    color: var(--text-color);
+    margin-bottom: 0.25rem;
+}
+
+.option-text p {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.option-radio {
+    position: relative;
+    width: 24px;
+    height: 24px;
+}
+
+.option-radio input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.radio-checkmark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--border-color);
+    border-radius: 50%;
+    transition: all var(--transition-fast);
+}
+
+.option-radio input:checked ~ .radio-checkmark {
+    border-color: var(--accent-color);
+    background-color: var(--accent-color);
+}
+
+.radio-checkmark:after {
+    content: '';
+    position: absolute;
+    display: none;
+}
+
+.option-radio input:checked ~ .radio-checkmark:after {
+    display: block;
+    left: 7px;
+    top: 3px;
+    width: 6px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.password-field {
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.room-preview {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: all var(--transition-normal);
+}
+
+.preview-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.preview-header h4 {
+    font-size: 1.25rem;
+    color: var(--text-color);
+    margin: 0;
+}
+
+.preview-badge {
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--radius-full);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.preview-badge.public {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.preview-badge.private {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.preview-content {
+    padding: 1.5rem;
+}
+
+.preview-content p {
+    color: var(--text-color);
+    margin-bottom: 1rem;
+    line-height: 1.6;
+}
+
+.preview-details {
+    display: flex;
+    gap: 2rem;
+    margin-top: 1.5rem;
+}
+
+.preview-detail {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.preview-detail i {
+    color: var(--accent-color);
+}
+
+.preview-footer {
+    padding: 1.5rem;
+    border-top: 1px solid var(--border-color);
+    background: rgba(0, 0, 0, 0.1);
+}
+
+.room-code-preview {
+    text-align: center;
+    padding: 1rem;
+    background: rgba(0, 173, 181, 0.1);
+    border: 1px solid rgba(0, 173, 181, 0.3);
+    border-radius: var(--radius-md);
+}
+
+.room-code-preview code {
+    font-family: monospace;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--accent-color);
+    direction: ltr;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.room-code-preview span {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.btn-lg {
+    padding: 1rem 2.5rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.room-guide-section {
+    position: sticky;
+    top: 2rem;
+    height: fit-content;
+}
+
+.guide-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    padding: 2rem;
+}
+
+.guide-title {
+    font-size: 1.5rem;
+    color: var(--text-color);
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.guide-tips {
+    margin-bottom: 2.5rem;
+}
+
+.tip {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.tip:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.tip-icon {
+    width: 40px;
+    height: 40px;
+    background: rgba(0, 173, 181, 0.1);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent-color);
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.tip-content h4 {
+    font-size: 1rem;
+    color: var(--text-color);
+    margin-bottom: 0.25rem;
+}
+
+.tip-content p {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.guide-actions {
+    margin-bottom: 2.5rem;
+}
+
+.guide-actions h4 {
+    font-size: 1.125rem;
+    color: var(--text-color);
+    margin-bottom: 0.75rem;
+}
+
+.guide-actions p {
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+}
+
+.share-options {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.share-options li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-color);
+    font-size: 0.875rem;
+    padding: 0.5rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: var(--radius-md);
+}
+
+.share-options i {
+    color: var(--accent-color);
+}
+
+.guide-stats h4 {
+    font-size: 1.125rem;
+    color: var(--text-color);
+    margin-bottom: 1rem;
+}
+
+.stats-mini {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.stat-mini {
+    text-align: center;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+}
+
+.stat-mini-number {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--accent-color);
+    margin-bottom: 0.25rem;
+}
+
+.stat-mini-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+@media (max-width: 1200px) {
+    .create-room-content {
+        grid-template-columns: 1fr;
+    }
+    
+    .room-guide-section {
+        position: static;
+    }
+}
+
+@media (max-width: 768px) {
+    .create-room-title {
+        font-size: 2rem;
+    }
+    
+    .create-room-subtitle {
+        font-size: 1.125rem;
+    }
+    
+    .room-form-section {
+        padding: 1.5rem;
+    }
+    
+    .privacy-options {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .btn-lg {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .share-options {
+        grid-template-columns: 1fr;
+    }
+    
+    .stats-mini {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

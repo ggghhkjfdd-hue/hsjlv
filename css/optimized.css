@@ -1,0 +1,13 @@
+/* static/css/optimized.css - performance focused overrides (minified in production) */
+@import "variables.css";
+@import "components.css";
+
+/* Reduce heavy shadows on mobile */
+@media (max-width: 600px) {
+    .card { box-shadow: none; border: 1px solid rgba(255,255,255,0.02); }
+}
+
+/* Typography scale */
+.h1 { font-size: 1.5rem; font-weight: 600; }
+.h2 { font-size: 1.25rem; font-weight: 600; }
+.p { font-size: 0.95rem; color: var(--text-secondary); }

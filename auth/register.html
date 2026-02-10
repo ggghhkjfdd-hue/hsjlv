@@ -1,0 +1,491 @@
+{% extends "base.html" %}
+
+{% block title %}إنشاء حساب - منصة مشاهدتي{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1 class="auth-title">
+                <i class="fas fa-user-plus"></i>
+                إنشاء حساب جديد
+            </h1>
+            <p class="auth-subtitle">
+                انضم إلينا واستمتع بمشاهدة المحتوى مع أصدقائك
+            </p>
+        </div>
+
+        <form action="{{ url_for('register') }}" method="POST" class="auth-form" id="registerForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="username" class="form-label">
+                        <i class="fas fa-user"></i>
+                        اسم المستخدم
+                    </label>
+                    <input type="text" 
+                           id="username" 
+                           name="username" 
+                           class="form-input" 
+                           placeholder="أدخل اسم المستخدم"
+                           required
+                           autofocus>
+                    <div class="form-hint">
+                        اسمك في المنصة (3 أحرف على الأقل)
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email" class="form-label">
+                        <i class="fas fa-envelope"></i>
+                        البريد الإلكتروني
+                    </label>
+                    <input type="email" 
+                           id="email" 
+                           name="email" 
+                           class="form-input" 
+                           placeholder="example@email.com"
+                           required>
+                    <div class="form-hint">
+                        سنرسل إليه تأكيد الحساب
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="password" class="form-label">
+                        <i class="fas fa-lock"></i>
+                        كلمة المرور
+                    </label>
+                    <div class="password-input-group">
+                        <input type="password" 
+                               id="password" 
+                               name="password" 
+                               class="form-input" 
+                               placeholder="أدخل كلمة المرور"
+                               required>
+                        <button type="button" class="password-toggle" id="togglePassword">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="password-strength" id="passwordStrength">
+                        <div class="strength-bar"></div>
+                        <div class="strength-text">قوة كلمة المرور: ضعيفة</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password" class="form-label">
+                        <i class="fas fa-lock"></i>
+                        تأكيد كلمة المرور
+                    </label>
+                    <div class="password-input-group">
+                        <input type="password" 
+                               id="confirm_password" 
+                               name="confirm_password" 
+                               class="form-input" 
+                               placeholder="أعد إدخال كلمة المرور"
+                               required>
+                        <button type="button" class="password-toggle" id="toggleConfirmPassword">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="form-hint" id="passwordMatch">
+                        يجب أن تتطابق مع كلمة المرور
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="terms" id="terms" required>
+                    <span class="checkmark"></span>
+                    أوافق على 
+                    <a href="#" class="terms-link">شروط الاستخدام</a> 
+                    و 
+                    <a href="#" class="terms-link">سياسة الخصوصية</a>
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="newsletter" id="newsletter" checked>
+                    <span class="checkmark"></span>
+                    أرغب في تلقي النشرة البريدية حول الميزات الجديدة
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+                <i class="fas fa-user-plus"></i>
+                إنشاء حساب جديد
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p class="auth-footer-text">
+                لديك حساب بالفعل؟ 
+                <a href="{{ url_for('login') }}" class="auth-footer-link">
+                    تسجيل الدخول
+                </a>
+            </p>
+            <a href="{{ url_for('home') }}" class="btn btn-outline btn-sm">
+                <i class="fas fa-home"></i>
+                العودة للرئيسية
+            </a>
+        </div>
+    </div>
+
+    <div class="auth-side">
+        <div class="auth-side-content">
+            <h2 class="auth-side-title">انضم إلى مجتمعنا!</h2>
+            <p class="auth-side-description">
+                أكثر من 1000 مستخدم يثقون بنا لمشاهدة المحتوى معاً
+            </p>
+            
+            <div class="benefits">
+                <div class="benefit">
+                    <div class="benefit-icon">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <div class="benefit-content">
+                        <h3>مشاهدة جماعية</h3>
+                        <p>شاهد المحتوى مع أصدقائك في نفس الوقت</p>
+                    </div>
+                </div>
+                
+                <div class="benefit">
+                    <div class="benefit-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="benefit-content">
+                        <h3>دردشة مباشرة</h3>
+                        <p>تواصل مع أصدقائك أثناء المشاهدة</p>
+                    </div>
+                </div>
+                
+                <div class="benefit">
+                    <div class="benefit-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="benefit-content">
+                        <h3>خصوصية تامة</h3>
+                        <p>غرف خاصة بكلمات مرور وتشفير آمن</p>
+                    </div>
+                </div>
+                
+                <div class="benefit">
+                    <div class="benefit-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <div class="benefit-content">
+                        <h3>متعدد المنصات</h3>
+                        <p>استخدم المنصة على أي جهاز</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="testimonials">
+                <h3 class="testimonials-title">ماذا يقول مستخدمونا؟</h3>
+                <div class="testimonial">
+                    <div class="testimonial-content">
+                        "أفضل منصة للمشاهدة الجماعية، تجربة رائعة!"
+                    </div>
+                    <div class="testimonial-author">
+                        <strong>أحمد محمد</strong>
+                        <span>مستخدم منذ 6 أشهر</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Password visibility toggle
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    const toggleConfirmPassword = document.getElementById('toggleConfirmPassword');
+    const confirmPasswordInput = document.getElementById('confirm_password');
+    
+    togglePassword.addEventListener('click', function() {
+        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordInput.setAttribute('type', type);
+        this.querySelector('i').classList.toggle('fa-eye');
+        this.querySelector('i').classList.toggle('fa-eye-slash');
+    });
+    
+    toggleConfirmPassword.addEventListener('click', function() {
+        const type = confirmPasswordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        confirmPasswordInput.setAttribute('type', type);
+        this.querySelector('i').classList.toggle('fa-eye');
+        this.querySelector('i').classList.toggle('fa-eye-slash');
+    });
+
+    // Password strength checker
+    passwordInput.addEventListener('input', function() {
+        checkPasswordStrength(this.value);
+        checkPasswordMatch();
+    });
+    
+    confirmPasswordInput.addEventListener('input', checkPasswordMatch);
+
+    // Form validation
+    const registerForm = document.getElementById('registerForm');
+    registerForm.addEventListener('submit', function(e) {
+        if (!validateForm()) {
+            e.preventDefault();
+            return false;
+        }
+        
+        // Show loading
+        const submitBtn = this.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري إنشاء الحساب...';
+    });
+});
+
+function checkPasswordStrength(password) {
+    const strengthBar = document.querySelector('.strength-bar');
+    const strengthText = document.querySelector('.strength-text');
+    
+    let strength = 0;
+    let color = '#ef4444'; // Red
+    let text = 'ضعيفة';
+    
+    // Check length
+    if (password.length >= 6) strength += 25;
+    if (password.length >= 8) strength += 25;
+    
+    // Check complexity
+    if (/[A-Z]/.test(password)) strength += 25;
+    if (/[0-9]/.test(password)) strength += 25;
+    if (/[^A-Za-z0-9]/.test(password)) strength += 25;
+    
+    // Cap at 100
+    strength = Math.min(strength, 100);
+    
+    // Set color and text based on strength
+    if (strength >= 75) {
+        color = '#10b981'; // Green
+        text = 'قوية جداً';
+    } else if (strength >= 50) {
+        color = '#f59e0b'; // Yellow
+        text = 'جيدة';
+    } else if (strength >= 25) {
+        color = '#f59e0b'; // Yellow
+        text = 'متوسطة';
+    }
+    
+    // Update UI
+    strengthBar.style.width = strength + '%';
+    strengthBar.style.background = color;
+    strengthText.textContent = `قوة كلمة المرور: ${text}`;
+    strengthText.style.color = color;
+}
+
+function checkPasswordMatch() {
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirm_password').value;
+    const matchHint = document.getElementById('passwordMatch');
+    
+    if (!password || !confirmPassword) return;
+    
+    if (password === confirmPassword) {
+        matchHint.innerHTML = '<i class="fas fa-check-circle" style="color: #10b981;"></i> كلمات المرور متطابقة';
+        matchHint.style.color = '#10b981';
+    } else {
+        matchHint.innerHTML = '<i class="fas fa-times-circle" style="color: #ef4444;"></i> كلمات المرور غير متطابقة';
+        matchHint.style.color = '#ef4444';
+    }
+}
+
+function validateForm() {
+    const username = document.getElementById('username').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirm_password').value;
+    const terms = document.getElementById('terms').checked;
+    
+    // Username validation
+    if (username.length < 3) {
+        showToast('اسم المستخدم يجب أن يكون 3 أحرف على الأقل', 'error');
+        return false;
+    }
+    
+    // Email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        showToast('البريد الإلكتروني غير صالح', 'error');
+        return false;
+    }
+    
+    // Password validation
+    if (password.length < 6) {
+        showToast('كلمة المرور يجب أن تكون 6 أحرف على الأقل', 'error');
+        return false;
+    }
+    
+    if (password !== confirmPassword) {
+        showToast('كلمات المرور غير متطابقة', 'error');
+        return false;
+    }
+    
+    // Terms validation
+    if (!terms) {
+        showToast('يجب الموافقة على الشروط والأحكام', 'error');
+        return false;
+    }
+    
+    return true;
+}
+</script>
+{% endblock %}
+
+{% block styles %}
+<style>
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.form-hint {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.password-strength {
+    margin-top: 0.75rem;
+}
+
+.strength-bar {
+    height: 4px;
+    background: #ef4444;
+    border-radius: var(--radius-full);
+    width: 0%;
+    transition: all var(--transition-normal);
+}
+
+.strength-text {
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+    color: var(--text-secondary);
+}
+
+.terms-link {
+    color: var(--accent-color);
+    font-weight: 500;
+}
+
+.terms-link:hover {
+    text-decoration: underline;
+}
+
+.benefits {
+    margin: 2.5rem 0;
+}
+
+.benefit {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.03);
+    transition: all var(--transition-normal);
+}
+
+.benefit:hover {
+    background: rgba(255, 255, 255, 0.05);
+    transform: translateX(10px);
+}
+
+.benefit-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(45deg, var(--accent-color), var(--accent-hover));
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.benefit-content h3 {
+    font-size: 1.125rem;
+    margin-bottom: 0.25rem;
+    color: var(--text-color);
+}
+
+.benefit-content p {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.testimonials {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.testimonials-title {
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+    color: var(--text-color);
+}
+
+.testimonial {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    border-left: 4px solid var(--accent-color);
+}
+
+.testimonial-content {
+    font-style: italic;
+    color: var(--text-color);
+    margin-bottom: 1rem;
+    line-height: 1.6;
+}
+
+.testimonial-author {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.testimonial-author strong {
+    color: var(--text-color);
+}
+
+@media (max-width: 992px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .auth-side {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .testimonial-author {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+}
+</style>
+{% endblock %}

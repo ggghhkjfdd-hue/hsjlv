@@ -1,0 +1,33 @@
+# متطلبات الأساسية
+Flask==2.3.3
+Flask-SQLAlchemy==3.0.5
+Flask-SocketIO==5.3.4
+flask-limiter==3.5.0
+
+# متطلبات الأمان والإعدادات
+python-dotenv==1.0.0
+Werkzeug==2.3.7
+itsdangerous==2.1.2
+bcrypt==4.0.1
+PyJWT==2.8.0
+
+# متطلبات الإنتاج والتخزين المؤقت
+redis==5.0.0
+Flask-Caching==2.0.2
+Flask-Mail==0.9.1
+Flask-CORS==4.0.0
+
+# السيرفر والإنتاج
+gunicorn==21.2.0
+eventlet==0.33.3
+python-socketio==5.9.0
+
+# المهام غير المتزامنة
+celery==5.3.1
+
+# تطوير واختبار
+pytest==7.4.0
+Flask-Testing==0.8.1
+black==23.7.0
+flake8==6.0.0
+isort==5.12.0

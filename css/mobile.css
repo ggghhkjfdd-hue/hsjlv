@@ -1,0 +1,17 @@
+/* static/css/mobile.css - mobile-first adjustments */
+@import "variables.css";
+@import "components.css";
+
+/* Layout adjustments */
+.container { padding: .75rem; }
+.row { flex-direction: column; align-items: stretch; }
+.btn { width: 100%; justify-content: center; }
+
+/* Larger touch targets */
+.input, textarea { padding: .75rem 1rem; }
+
+/* Hide sidebars on small screens if present */
+.sidebar { display:none; }
+
+/* Improve clickable area for small elements */
+.icon-btn { padding: .5rem; border-radius: var(--radius-full); }

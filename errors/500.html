@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خطأ في الخادم - منصة مشاهدتي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #1a1a2e;
+            --secondary-color: #16213e;
+            --error-color: #ef4444;
+            --text-color: #ffffff;
+            --text-secondary: #aaaaaa;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .error-container {
+            max-width: 600px;
+            width: 100%;
+        }
+        
+        .error-icon {
+            font-size: 8rem;
+            color: var(--error-color);
+            margin-bottom: 2rem;
+            animation: shake 0.5s ease-in-out infinite alternate;
+        }
+        
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(10px); }
+        }
+        
+        h1 {
+            font-size: 4rem;
+            color: var(--error-color);
+            margin-bottom: 1rem;
+            text-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+        }
+        
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-color);
+        }
+        
+        p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            margin-bottom: 2.5rem;
+            line-height: 1.6;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 3rem;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 2rem;
+            background: linear-gradient(45deg, var(--error-color), #dc2626);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 1.125rem;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(239, 68, 68, 0.3);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--error-color);
+            color: var(--error-color);
+        }
+        
+        .btn-outline:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+        
+        .error-details {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: right;
+        }
+        
+        .error-details summary {
+            cursor: pointer;
+            color: var(--error-color);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            font-size: 1.125rem;
+        }
+        
+        .error-details pre {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1rem;
+            border-radius: 5px;
+            overflow-x: auto;
+            text-align: left;
+            direction: ltr;
+            color: var(--text-secondary);
+            font-family: monospace;
+            font-size: 0.875rem;
+        }
+        
+        .contact-info {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .contact-info h3 {
+            color: var(--text-color);
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+        }
+        
+        .contact-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .contact-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: color 0.3s ease;
+        }
+        
+        .contact-link:hover {
+            color: var(--error-color);
+        }
+        
+        @media (max-width: 768px) {
+            .error-icon {
+                font-size: 6rem;
+            }
+            
+            h1 {
+                font-size: 3rem;
+            }
+            
+            h2 {
+                font-size: 1.5rem;
+            }
+            
+            p {
+                font-size: 1.125rem;
+            }
+            
+            .actions {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+            
+            .contact-links {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <div class="error-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        
+        <h1>500</h1>
+        <h2>خطأ في الخادم الداخلي</h2>
+        
+        <p>
+            عذراً، حدث خطأ غير متوقع في الخادم.<br>
+            فريق الدعم الفني قد تم إخطاره وسنعمل على إصلاح المشكلة في أقرب وقت.
+        </p>
+        
+        <div class="actions">
+            <a href="/" class="btn">
+                <i class="fas fa-home"></i>
+                العودة إلى الرئيسية
+            </a>
+            <button onclick="location.reload()" class="btn btn-outline">
+                <i class="fas fa-redo"></i>
+                إعادة تحميل الصفحة
+            </button>
+        </div>
+        
+        <details class="error-details">
+            <summary>تفاصيل الخطأ (للمطورين)</summary>
+            <pre id="errorDetails">جارٍ تحميل تفاصيل الخطأ...</pre>
+        </details>
+        
+        <div class="contact-info">
+            <h3>تحتاج مساعدة؟</h3>
+            <div class="contact-links">
+                <a href="mailto:support@mashhadati.com" class="contact-link">
+                    <i class="fas fa-envelope"></i>
+                    support@mashhadati.com
+                </a>
+                <a href="#" class="contact-link">
+                    <i class="fas fa-comments"></i>
+                    الدردشة الحية
+                </a>
+                <a href="#" class="contact-link">
+                    <i class="fas fa-question-circle"></i>
+                    مركز المساعدة
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Simulate error details
+            const errorDetails = document.getElementById('errorDetails');
+            const mockError = `Internal Server Error
+Timestamp: ${new Date().toISOString()}
+Error ID: ERR_${Date.now()}
+Path: ${window.location.pathname}
+User Agent: ${navigator.userAgent}
+            
+Possible causes:
+1. Database connection issue
+2. Server overload
+3. Internal service error
+4. Configuration problem
+            
+Recommended actions:
+1. Try refreshing the page
+2. Clear browser cache
+3. Try again in a few minutes
+4. Contact support if issue persists`;
+            
+            setTimeout(() => {
+                errorDetails.textContent = mockError;
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
